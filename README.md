@@ -14,7 +14,7 @@
 ## 安装
 
 1. 使用 Java 25 和 Spigot 26.2 或兼容服务端。
-2. 将 `target/luo-game-balance-1.0.0.jar` 放入服务器的 `plugins/` 目录。
+2. 将 `target/luo-game-balance-1.0.1.jar` 放入服务器的 `plugins/` 目录。
 3. 启动服务器后修改 `plugins/LuoGameBalance/config.yml`，随后执行管理员命令重载。
 
 ## 使用方式

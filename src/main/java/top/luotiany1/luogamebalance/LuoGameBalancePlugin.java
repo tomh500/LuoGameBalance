@@ -1,4 +1,4 @@
-package cn.luotiany1.luogamebalance;
+package top.luotiany1.luogamebalance;
 
 import java.util.HashMap;
 import java.util.Map;

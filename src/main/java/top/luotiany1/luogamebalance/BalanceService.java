@@ -1,4 +1,4 @@
-package cn.luotiany1.luogamebalance;
+package top.luotiany1.luogamebalance;
 
 import java.util.ArrayList;
 import java.util.List;

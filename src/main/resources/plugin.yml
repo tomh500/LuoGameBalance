@@ -1,6 +1,6 @@
 name: LuoGameBalance
-version: 1.0.0
-main: cn.luotiany1.luogamebalance.LuoGameBalancePlugin
+version: 1.0.1
+main: top.luotiany1.luogamebalance.LuoGameBalancePlugin
 api-version: '26.2'
 commands:
   luogamebalance:

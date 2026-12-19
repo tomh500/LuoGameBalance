@@ -22,6 +22,7 @@ public final class Messages {
     }
     public String plain(String key, Object... values) { return ChatColor.translateAlternateColorCodes('&', String.format(data.getString(key, key), values)); }
     public List<String> list(String key, Object... values) {
-        return data.getStringList(key).stream().map(x -> ChatColor.translateAlternateColorCodes('&', String.format(x, values))).toList();
+        return List.of(ChatColor.translateAlternateColorCodes('&',
+                String.format(String.join("\n", data.getStringList(key)), values)).split("\n"));
     }
 }

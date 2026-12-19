@@ -1,6 +1,26 @@
 # 语言文件名称；可选 zh_CN 或 en_US。重载后生效。
 locale: zh_CN
 
+# modern uses native recipes and level costs; legacy restores the 1.x workstations.
+mode: modern
+modern:
+  anvil:
+    minimum-levels: 1
+    maximum-levels: 15
+    operation-divisor: 2
+    history-cap: 2
+  smithing:
+    upgrade-xp: 40
+    trim-xp: 8
+  extract:
+    base-xp: 40
+    per-enchantment-level-xp: 8
+  split:
+    base-xp: 20
+    per-enchantment-level-xp: 6
+  history-xp: 4
+  death-xp-retain-ratio: 0.8
+
 # 是否默认将右键工作站替换为 LuoGameBalance GUI。
 gui:
   anvil-overlay-default: true

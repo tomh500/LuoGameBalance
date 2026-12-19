@@ -14,9 +14,35 @@ public final class LuoGameBalancePlugin extends JavaPlugin {
         var command = new BalanceCommand(this);
         getCommand("luogamebalance").setExecutor(command); getCommand("luogamebalance").setTabCompleter(command);
         getServer().getPluginManager().registerEvents(new BalanceListener(this), this);
+        getServer().getPluginManager().registerEvents(new ModernListener(this), this);
+        getLogger().info("Balance mode: " + (config.modern() ? "modern" : "legacy") + "; SpigotMaster menus enabled");
     }
-    @Override public void onDisable() { anvilMode.clear(); smithingMode.clear(); nativeAnvil.clear(); nativeSmithing.clear(); }
-    public void reloadAll() { reloadConfig(); config = new BalanceConfig(this); messages = new Messages(this); service = new BalanceService(this); }
+    @Override public void onDisable() { closeWorkstations(); anvilMode.clear(); smithingMode.clear(); nativeAnvil.clear(); nativeSmithing.clear(); }
+    public void closeWorkstations() {
+        for (Player player : getServer().getOnlinePlayers()) {
+            var top = player.getOpenInventory().getTopInventory();
+            if (top.getHolder() instanceof GuiHolder || ModernListener.isWorkshop(top)
+                    || top.getType() == org.bukkit.event.inventory.InventoryType.ANVIL
+                    || top.getType() == org.bukkit.event.inventory.InventoryType.SMITHING) player.closeInventory();
+        }
+    }
+    public void reloadAll() {
+        String previous = config == null ? null : getConfig().saveToString();
+        reloadConfig();
+        try {
+            BalanceConfig candidate = new BalanceConfig(this);
+            Messages language = new Messages(this);
+            config = candidate;
+            messages = language;
+            service = new BalanceService(this);
+        } catch (RuntimeException invalid) {
+            if (previous != null) {
+                try { getConfig().loadFromString(previous); }
+                catch (org.bukkit.configuration.InvalidConfigurationException restore) { invalid.addSuppressed(restore); }
+            }
+            throw invalid;
+        }
+    }
     public BalanceConfig config() { return config; } public BalanceService service() { return service; }
     public void tell(Player p, String key, Object... values) { p.sendMessage(messages.get(key, values)); }
     public boolean anvil(UUID id) { return anvilMode.getOrDefault(id, config.anvilOverlay()); }

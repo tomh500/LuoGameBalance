@@ -1,12 +1,13 @@
 name: LuoGameBalance
-version: 1.0.1
+version: 2.0.0
 main: top.luotiany1.luogamebalance.LuoGameBalancePlugin
 api-version: '26.2'
+depend: [SpigotMaster]
 commands:
   luogamebalance:
     aliases: [lgb]
     description: LuoGameBalance administrator command
-    usage: /luogamebalance <reload|status|experimental>
+    usage: /luogamebalance <reload|status|mode modern|mode legacy>
 permissions:
   luogamebalance.admin.*:
     default: op

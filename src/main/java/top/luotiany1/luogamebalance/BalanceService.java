@@ -22,12 +22,13 @@ public final class BalanceService {
     }
 
     private boolean give(Player p, List<ItemStack> items) {
-        if (p.getInventory().firstEmpty() == -1 && !items.isEmpty()) { plugin.tell(p, "inventory-full"); return false; }
+        long empty = java.util.Arrays.stream(p.getInventory().getStorageContents()).filter(x -> x == null || x.getType().isAir()).count();
+        if (empty < items.size()) { plugin.tell(p, "inventory-full"); return false; }
         return true;
     }
 
     public void extract(Player p, ItemStack item) {
-        if (item == null || item.getType().isAir() || item.getEnchantments().isEmpty()) { plugin.tell(p, "need-enchanted-item"); return; }
+        if (item == null || item.getAmount() != 1 || item.getType().isAir() || item.getEnchantments().isEmpty()) { plugin.tell(p, "need-enchanted-item"); return; }
         if (p.getInventory().first(Material.BOOK) < 0) { plugin.tell(p, "need-book"); return; }
         if (!give(p, List.of(new ItemStack(Material.ENCHANTED_BOOK)))) return;
         int cost = plugin.config().cost("extract", item.getEnchantments().size());
@@ -50,7 +51,7 @@ public final class BalanceService {
     }
 
     public boolean split(Player p, ItemStack item) {
-        if (item == null || item.getType() != Material.ENCHANTED_BOOK || !(item.getItemMeta() instanceof EnchantmentStorageMeta meta) || meta.getStoredEnchants().isEmpty()) { plugin.tell(p, "need-enchanted-book"); return false; }
+        if (item == null || item.getAmount() != 1 || item.getType() != Material.ENCHANTED_BOOK || !(item.getItemMeta() instanceof EnchantmentStorageMeta meta) || meta.getStoredEnchants().isEmpty()) { plugin.tell(p, "need-enchanted-book"); return false; }
         int n = meta.getStoredEnchants().size(), books = 0;
         for (ItemStack stack : p.getInventory().getStorageContents()) if (stack != null && stack.getType() == Material.BOOK) books += stack.getAmount();
         List<ItemStack> out = new ArrayList<>();
@@ -65,7 +66,7 @@ public final class BalanceService {
     }
 
     public ItemStack merge(Player p, ItemStack first, ItemStack second) {
-        if (first == null || second == null || first.getType().isAir() || second.getType().isAir()) { plugin.tell(p, "invalid-item"); return null; }
+        if (first == null || second == null || first.getAmount() != 1 || second.getAmount() != 1 || first.getType().isAir() || second.getType().isAir()) { plugin.tell(p, "invalid-item"); return null; }
         Map<Enchantment, Integer> add = second.getType() == Material.ENCHANTED_BOOK && second.getItemMeta() instanceof EnchantmentStorageMeta m ? m.getStoredEnchants() : second.getEnchantments();
         if (add.isEmpty() || (second.getType() != Material.ENCHANTED_BOOK && first.getType() != second.getType())) { plugin.tell(p, "invalid-item"); return null; }
         ItemStack result = first.clone();
@@ -77,7 +78,7 @@ public final class BalanceService {
     }
 
     public boolean repair(Player p, ItemStack tool, Material material) {
-        if (tool == null || tool.getType().isAir() || !repairMaterial(tool.getType()).equals(material)) { plugin.tell(p, "invalid-item"); return false; }
+        if (tool == null || tool.getAmount() != 1 || !(tool.getItemMeta() instanceof Damageable) || damage(tool) <= 0 || tool.getType().isAir() || !repairMaterial(tool.getType()).equals(material)) { plugin.tell(p, "invalid-item"); return false; }
         int cost = plugin.config().cost("repair", 1); if (!Xp.canPay(p, cost)) { plugin.tell(p, "not-enough-xp", cost, Xp.total(p)); return false; }
         setDamage(tool, 0); Xp.take(p, cost); plugin.tell(p, "success", cost); return true;
     }

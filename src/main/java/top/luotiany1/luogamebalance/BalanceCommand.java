@@ -14,10 +14,33 @@ public final class BalanceCommand implements CommandExecutor, TabCompleter {
         if (args.length == 0) { if (sender instanceof Player p && !p.hasPermission("luogamebalance.admin.*")) plugin.tell(p, "use-workstation"); else sender.sendMessage(plugin.message("usage")); return true; }
         String sub = args[0].toLowerCase();
         if (!sender.hasPermission("luogamebalance.admin.*")) { if (sender instanceof Player p) plugin.tell(p, "use-workstation"); else sender.sendMessage(plugin.message("no-permission")); return true; }
-        if (sub.equals("reload")) { plugin.reloadAll(); sender.sendMessage(plugin.message("reloaded")); return true; }
-        if (sub.equals("status") || sub.equals("experimental")) { sender.sendMessage(plugin.message("status", plugin.config().experimental("extract"), plugin.config().experimental("split"), plugin.config().experimental("merge"), plugin.config().experimental("repair"), plugin.config().experimental("upgrade"), plugin.config().experimental("death"))); return true; }
+        if (sub.equals("reload")) {
+            plugin.closeWorkstations();
+            try { plugin.reloadAll(); sender.sendMessage(plugin.message("reloaded")); }
+            catch (RuntimeException invalid) { sender.sendMessage("Invalid configuration; previous rules retained: " + invalid.getMessage()); }
+            return true;
+        }
+        if (sub.equals("mode") && args.length == 2 && List.of("modern", "legacy").contains(args[1])) {
+            plugin.closeWorkstations();
+            plugin.getConfig().set("mode", args[1]);
+            plugin.saveConfig();
+            plugin.reloadAll();
+            sender.sendMessage("LuoGameBalance mode: " + args[1]);
+            return true;
+        }
+        if (sub.equals("status") || sub.equals("experimental")) {
+            sender.sendMessage("LuoGameBalance " + plugin.getDescription().getVersion() + " mode="
+                    + (plugin.config().modern() ? "modern" : "legacy") + " death-retain=" + plugin.config().deathRatio());
+            return true;
+        }
         sender.sendMessage(plugin.message("usage"));
         return true;
     }
-    @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) { return sender.hasPermission("luogamebalance.admin.*") && args.length == 1 ? List.of("status", "reload", "experimental").stream().filter(x -> x.startsWith(args[0].toLowerCase())).toList() : List.of(); }
+    @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!sender.hasPermission("luogamebalance.admin.*")) return List.of();
+        if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
+            return List.of("modern", "legacy").stream().filter(x -> x.startsWith(args[1].toLowerCase())).toList();
+        return args.length == 1 ? List.of("status", "reload", "mode").stream()
+                .filter(x -> x.startsWith(args[0].toLowerCase())).toList() : List.of();
+    }
 }

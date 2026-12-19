@@ -62,8 +62,9 @@ final class ModernListener implements Listener {
 
     private void nativeInventory(Player player, Location location, boolean smithing) {
         if (!valid(player, location, smithing)) return;
-        if (smithing) player.openInventory(MenuType.SMITHING.builder().location(location).checkReachable(true).build(player));
-        else player.openInventory(MenuType.ANVIL.builder().location(location).checkReachable(true).build(player));
+        var builder = smithing ? MenuType.SMITHING.builder() : MenuType.ANVIL.builder();
+        String title = plugin.plainMessage(smithing ? "gui.smithing-name" : "gui.anvil-name");
+        player.openInventory(builder.location(location).checkReachable(true).title(title).build(player));
     }
 
     private void menu(Player player, Location location, boolean smithing) {

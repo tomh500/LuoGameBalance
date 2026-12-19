@@ -1,8 +1,8 @@
 # LuoGameBalance
 
-## 2.0.0 生存重制
+## 2.0.1 生存重制
 
-默认启用 modern 规则，依赖 SpigotMaster 0.4.10。完整规则、公式、界面与验证说明见 [新版再平衡设计](docs/REBALANCE-2.0.md)。通过 `.\build.ps1` 构建，产物为 `target/luo-game-balance-2.0.0.jar`。Spigot API 和 Master 均为 provided，不打入插件 JAR。
+默认启用 modern 规则，依赖 SpigotMaster 0.4.10。完整规则、公式、界面与验证说明见 [新版再平衡设计](docs/REBALANCE-2.0.md)。通过 `.\build.ps1` 构建，产物为 `target/luo-game-balance-2.0.1.jar`。Spigot API 和 Master 均为 provided，不打入插件 JAR。
 
 右键铁砧可修理、合并、改名，或使用附魔工坊提取和拆分。附魔等级完整保留，诅咒留在装备上。铁砧加工基础费用减半，历史附加费最多 2 级，总费用最多 15 级。锻造台必须放入对应模板，模板可以反复使用。死亡默认保留 80% 经验。
 
